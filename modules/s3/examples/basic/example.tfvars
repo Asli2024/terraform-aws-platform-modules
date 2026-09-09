@@ -1,3 +1,10 @@
-project_name = "my-project"
+project_name = "platform"
 environment  = "dev"
-aws_region   = "eu-west-2"
+region       = "eu-west-2"
+
+common_tags = {
+  Project     = "platform"
+  Environment = "dev"
+  ManagedBy   = "Terraform"
+  Example     = "basic"
+}

@@ -13,8 +13,13 @@ variable "environment" {
   }
 }
 
-variable "aws_region" {
+variable "region" {
   description = "AWS region where the example resources will be deployed."
   type        = string
+}
+
+variable "common_tags" {
+  description = "Default tags applied by the AWS provider to all resources."
+  type        = map(string)
 }
 
