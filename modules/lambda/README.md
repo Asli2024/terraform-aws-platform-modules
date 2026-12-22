@@ -30,6 +30,12 @@ The example builds an inline custom policy with the AWS provider's
 `aws_iam_policy_document` data source. It grants only `s3:GetObject` on objects
 in the configured bucket. The optional `additional_policy_arns` is left empty
 so the example does not accidentally add broader S3 permissions.
+Set `environment_variables` to a map of string values to configure Lambda
+environment variables; the basic example shows values in `example.tfvars`.
+Environment variable values can be stored in Terraform state and plan files.
+For secrets, prefer storing them in AWS Secrets Manager or Systems Manager
+Parameter Store and retrieving them at runtime with appropriate IAM permissions
+and VPC connectivity.
 
 ```hcl
 data "aws_iam_policy_document" "s3_read" {

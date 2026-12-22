@@ -41,3 +41,9 @@ variable "s3_bucket_arn" {
   description = "ARN of the S3 bucket whose objects the Lambda function can read."
   type        = string
 }
+
+variable "environment_variables" {
+  description = "Environment variables available to the Lambda function."
+  type        = map(string)
+  default     = {}
+}

@@ -24,6 +24,7 @@ module "lambda" {
   security_group_ids     = var.lambda_security_group_ids
   additional_policy_arns = var.additional_policy_arns
   custom_policy_json     = data.aws_iam_policy_document.s3_read.json
+  environment_variables  = var.environment_variables
 
   tags = {
     ManagedBy = "Terraform"
