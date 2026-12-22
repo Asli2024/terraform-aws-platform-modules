@@ -1,0 +1,5 @@
+aws_region           = "us-east-1"
+vpc_id               = "vpc-0123456789abcdef0"
+sg_name              = "example-https"
+allowed_ingress_cidr = "192.0.2.0/24"
+allowed_egress_cidr  = "198.51.100.0/24"
