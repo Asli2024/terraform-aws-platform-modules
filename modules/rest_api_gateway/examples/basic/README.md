@@ -13,7 +13,8 @@ This example creates:
 - ✅ CloudWatch metrics
 - ✅ CloudWatch alarms
 - ✅ X-Ray tracing (dev only)
-- ✅ Request throttling
+
+**Note**: This basic example does NOT require API keys. For production APIs with throttling, see **Adding API Usage Plans & Throttling** below.
 
 ## Setup & Deployment
 
@@ -257,35 +258,63 @@ module "rest_api_gateway" {
 }
 ```
 
-## Security & Authentication
+## Adding API Usage Plans & Throttling (Best Practice)
 
-### Add API Key Requirement
+For production APIs, configure throttling using AWS API Gateway Usage Plans:
 
 ```hcl
+# Create a Usage Plan with throttle settings
+resource "aws_api_gateway_usage_plan" "main" {
+  name       = "${var.api_name}-usage-plan"
+  api_stages {
+    api_id = module.rest_api_gateway.api_id
+    stage  = module.rest_api_gateway.stage_name
+  }
+  
+  # Configure throttling limits
+  throttle_settings {
+    burst_limit = 5000   # Burst capacity
+    rate_limit  = 10000  # Requests per second
+  }
+}
+
+# Create an API Key
+resource "aws_api_gateway_api_key" "main" {
+  name    = "${var.api_name}-api-key"
+  enabled = true
+}
+
+# Associate the API Key with the Usage Plan
+resource "aws_api_gateway_usage_plan_key" "main" {
+  key_id        = aws_api_gateway_api_key.main.id
+  usage_plan_id = aws_api_gateway_usage_plan.main.id
+  key_type      = "API_KEY"
+}
+
+# Update your endpoint to require the API key
 lambda_integration_configs = {
   hello_world = {
     # ... existing config ...
-    api_key_required = true  # Require API key
+    api_key_required = true  # Require API key for throttling
   }
 }
 ```
 
 Then call with:
 ```bash
-curl -H "X-API-Key: your-key" \
+API_KEY=$(terraform output -raw api_key_value)
+curl -H "X-API-Key: $API_KEY" \
   https://abc123.execute-api.us-east-1.amazonaws.com/prod/hello
 ```
 
-### Add IAM Authorization
+**Why this matters:**
+- **Throttling via Usage Plans** is the AWS-recommended approach
+- **Account-level protection** - Throttles entire API account
+- **Cost control** - Prevents runaway costs from bad actors
+- **SLA compliance** - Enforce service level agreements
 
-```hcl
-lambda_integration_configs = {
-  hello_world = {
-    # ... existing config ...
-    authorization_type = "AWS_IAM"  # Require AWS credentials
-  }
-}
-```
+See [BEST_PRACTICES.md](../../BEST_PRACTICES.md) for more patterns.
+
 
 ## Troubleshooting
 

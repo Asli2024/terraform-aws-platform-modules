@@ -37,4 +37,3 @@ output "lambda_function_arn" {
   description = "Lambda Function ARN"
   value       = aws_lambda_function.hello_world.arn
 }
-

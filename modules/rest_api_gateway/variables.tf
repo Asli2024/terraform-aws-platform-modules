@@ -54,13 +54,13 @@ variable "enable_data_trace" {
 
 
 variable "throttling_burst_limit" {
-  description = "API throttling burst limit"
+  description = "DEPRECATED: API throttling is configured via Usage Plans and API Keys, not at the stage level. This variable is kept for backward compatibility but is no longer used."
   type        = number
   default     = 5000
 }
 
 variable "throttling_rate_limit" {
-  description = "API throttling rate limit"
+  description = "DEPRECATED: API throttling is configured via Usage Plans and API Keys, not at the stage level. This variable is kept for backward compatibility but is no longer used."
   type        = number
   default     = 10000
 }

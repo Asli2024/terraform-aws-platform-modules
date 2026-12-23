@@ -92,10 +92,6 @@ resource "aws_api_gateway_stage" "main" {
   stage_name           = var.stage_name
   xray_tracing_enabled = var.enable_xray_tracing
 
-  # Throttle settings for the stage
-  burst_limit = var.throttling_burst_limit
-  rate_limit  = var.throttling_rate_limit
-
   variables = {
     environment = var.environment
   }

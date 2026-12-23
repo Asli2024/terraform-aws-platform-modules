@@ -65,10 +65,6 @@ module "rest_api_gateway" {
   # Tracing
   enable_xray_tracing = var.environment == "dev" ? true : false
 
-  # Throttling Configuration
-  throttling_burst_limit = 5000
-  throttling_rate_limit  = 10000
-
   # Lambda Integration
   lambda_integration_configs = {
     hello_world = {
