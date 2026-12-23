@@ -96,7 +96,7 @@ resource "aws_api_gateway_stage" "main" {
     environment = var.environment
   }
 
-  dynamic "access_log_setting" {
+  dynamic "access_log_settings" {
     for_each = var.enable_cloudwatch_logging ? [1] : []
     content {
       destination_arn = aws_cloudwatch_log_group.api_gateway[0].arn
