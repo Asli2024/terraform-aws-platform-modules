@@ -22,6 +22,18 @@ variable "hash_key" {
   default     = "word"
 }
 
+variable "enable_kms_encryption" {
+  description = "Whether to enable customer-managed KMS encryption"
+  type        = bool
+  default     = false
+}
+
+variable "kms_key_arn" {
+  description = "Optional existing customer-managed KMS key ARN"
+  type        = string
+  default     = null
+}
+
 variable "deletion_window_in_days" {
   description = "KMS key deletion window (days)"
   type        = number

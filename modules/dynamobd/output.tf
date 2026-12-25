@@ -14,13 +14,17 @@ output "table_id" {
 }
 
 output "kms_key_id" {
-  description = "ID of the KMS key used for encryption"
-  value       = aws_kms_key.dynamodb.id
+  description = "ID of the KMS key used for encryption, or null when disabled/external ARN is not key-based"
+  value = var.enable_kms_encryption ? (
+    local.create_dynamodb_kms_key ? aws_kms_key.dynamodb[0].key_id : (
+      var.kms_key_arn != null ? try(element(split("/", var.kms_key_arn), length(split("/", var.kms_key_arn)) - 1), null) : null
+    )
+  ) : null
 }
 
 output "kms_key_arn" {
-  description = "ARN of the KMS key used for encryption"
-  value       = aws_kms_key.dynamodb.arn
+  description = "ARN of the KMS key used for encryption, or null when KMS encryption is disabled"
+  value       = local.dynamodb_kms_key_arn
 }
 
 output "stream_arn" {

@@ -154,9 +154,10 @@ print(response['Items'])
 
 ### 1. KMS Encryption
 
-- Automatically encrypts all data at rest
-- Uses AWS-managed KMS key
-- Each write/read requires KMS access
+- KMS encryption is controlled by `enable_kms_encryption` (enabled by default)
+- When `kms_key_arn` is omitted, the module creates a customer-managed KMS key
+- Set `kms_key_arn` to use an existing key
+- Set `enable_kms_encryption = false` to use DynamoDB's default AWS-owned encryption key
 
 ### 2. Point-in-Time Recovery (PITR)
 
