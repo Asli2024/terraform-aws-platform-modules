@@ -123,3 +123,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "create_custom_policy" {
+  description = "Whether to create a custom policy for the Lambda execution role."
+  type        = bool
+  default     = false
+}

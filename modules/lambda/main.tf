@@ -28,7 +28,7 @@ resource "aws_iam_role_policy_attachment" "this" {
 }
 
 resource "aws_iam_role_policy" "custom" {
-  count = var.custom_policy_json == null ? 0 : 1
+  count = var.create_custom_policy ? 1 : 0
 
   name   = "${substr(var.function_name, 0, 40)}-custom"
   role   = aws_iam_role.this.id
