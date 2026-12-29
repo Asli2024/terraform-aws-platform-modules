@@ -1,5 +1,6 @@
 resource "aws_sns_topic" "this" {
   name                             = local.topic_name
+  kms_master_key_id                = "alias/aws/sns"
   display_name                     = var.display_name != "" ? var.display_name : null
   fifo_topic                       = local.resolved_topic_type == "FIFO" ? true : false
   content_based_deduplication      = var.enable_content_based_deduplication && local.resolved_topic_type == "FIFO" ? true : false

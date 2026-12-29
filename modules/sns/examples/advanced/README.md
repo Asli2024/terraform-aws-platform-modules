@@ -10,7 +10,7 @@ This example demonstrates advanced SNS features:
 4. **Delivery Policy**: Custom retry and delivery configuration for HTTP subscriptions
 5. **Filter Policies**: Route specific message types to different subscribers
 6. **Email Subscriptions**: Direct email notifications with filtering
-7. **KMS Encryption**: End-to-end encryption for sensitive messages
+7. **KMS Encryption**: Encryption at rest using the AWS-managed SNS key
 
 ## Setup
 
@@ -46,5 +46,6 @@ terraform apply
 
 - The email subscription requires manual confirmation via the confirmation email
 - FIFO topics guarantee message ordering within message groups
-- KMS encryption requires IAM permissions for the subscribing services
+- Publishers require appropriate KMS permissions; some AWS service publishers
+  require a customer-managed key and are incompatible with this configuration.
 - Filter policies use JSON attribute matching

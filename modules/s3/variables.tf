@@ -29,12 +29,6 @@ variable "bucket_name_override" {
   default     = null
 }
 
-variable "kms_key_arn" {
-  description = "Optional KMS key ARN used for SSE-KMS encryption. When null, SSE-S3 is used."
-  type        = string
-  default     = null
-}
-
 variable "access_log_bucket_name" {
   description = "Optional bucket name to receive access logs for this bucket. When null, access logging is disabled."
   type        = string
@@ -73,4 +67,3 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
-

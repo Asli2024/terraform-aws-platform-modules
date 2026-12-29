@@ -5,7 +5,7 @@ This Terraform module creates and manages AWS SNS (Simple Notification Service) 
 ## Features
 
 - **Standard and FIFO Topics**: Support for both message ordering (FIFO) and standard throughput
-- **Encryption**: Optional KMS encryption for messages at rest
+- **Encryption**: AWS-managed KMS key `alias/aws/sns` for messages at rest
 - **Subscriptions**: Flexible subscription management with support for multiple protocols
 - **Delivery Policies**: Configure message delivery behavior and retry policies
 - **Access Control**: Support for custom access policies
@@ -45,7 +45,6 @@ module "ordered_events" {
   topic_type         = "FIFO"
   display_name       = "Ordered Event Stream"
   enable_content_based_deduplication = true
-  kms_key_arn        = aws_kms_key.sns.arn
 
   subscriptions = [
     {
@@ -75,7 +74,6 @@ module "ordered_events" {
 | `topic_name_override` | Complete topic name override | `string` | `null` | no |
 | `topic_type` | Topic type - Standard or FIFO | `string` | `"Standard"` | no |
 | `display_name` | Human-readable display name | `string` | `""` | no |
-| `kms_key_arn` | KMS key ARN for encryption at rest | `string` | `null` | no |
 | `enable_content_based_deduplication` | Enable deduplication for FIFO topics | `bool` | `false` | no |
 | `subscriptions` | List of subscriptions | `list(object(...))` | `[]` | no |
 | `delivery_policy` | Delivery policy JSON string | `string` | `null` | no |
@@ -105,8 +103,23 @@ Example: `myapp-notifications-prod` or `myapp-events-prod.fifo`
 ## Best Practices
 
 1. **Environment-Specific Topics**: Create separate topics for each environment
-2. **Encryption**: Always enable KMS encryption for sensitive applications
+2. **Encryption**: Check that publishers can use the AWS-managed SNS key
 3. **Subscriptions**: Use raw message delivery for downstream systems that handle formatting
 4. **Delivery Policies**: Configure appropriate retry policies based on your use case
 5. **Tags**: Use consistent tags for cost allocation and resource management
 6. **Naming**: Use meaningful suffixes that describe the topic's purpose
+
+## Encryption and migration
+
+All topics use `alias/aws/sns` for encryption at rest; KMS request charges
+apply. Publishers need appropriate KMS permissions. Some AWS service
+publishers require a customer-managed key policy and cannot publish using the
+AWS-managed key; verify each integration before applying. This module does
+not support customer-managed keys.
+
+Remove the former `kms_key_arn` argument from module calls. Older versions
+did not apply that argument. Enabling encryption can affect existing publishers;
+review the plan and test message delivery. The advanced example previously
+created a customer-managed key; preserve any existing key outside Terraform
+before applying if it is still needed, otherwise Terraform will schedule it
+for deletion. Older encrypted messages may depend on their original key.

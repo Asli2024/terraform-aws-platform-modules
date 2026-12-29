@@ -61,7 +61,6 @@ terraform output
 
 You'll see:
 ```
-kms_key_arn = "arn:aws:kms:us-east-1:123456789:key/12345678-1234-1234-1234-123456789"
 stream_arn = "arn:aws:dynamodb:us-east-1:123456789:table/dictionary-words/stream/2024-01-01T00:00:00.000"
 table_arn = "arn:aws:dynamodb:us-east-1:123456789:table/dictionary-words"
 table_name = "dictionary-words"
@@ -154,10 +153,14 @@ print(response['Items'])
 
 ### 1. KMS Encryption
 
-- KMS encryption is controlled by `enable_kms_encryption` (enabled by default)
-- When `kms_key_arn` is omitted, the module creates a customer-managed KMS key
-- Set `kms_key_arn` to use an existing key
-- Set `enable_kms_encryption = false` to use DynamoDB's default AWS-owned encryption key
+- Tables use the AWS-managed KMS key `alias/aws/dynamodb`.
+- AWS KMS request charges apply.
+- The module no longer accepts `enable_kms_encryption`, `kms_key_arn`, or
+  `deletion_window_in_days`, and no longer exposes `kms_key_id` or `kms_key_arn`.
+- Before upgrading a deployed module, preserve any previously created key and
+  its policy outside this module; otherwise Terraform may remove the policy and
+  schedule the key for deletion. Existing backups and other data may still
+  require that key. Review the migration plan before applying.
 
 ### 2. Point-in-Time Recovery (PITR)
 
@@ -215,8 +218,6 @@ The module provides these outputs:
 | `table_name` | DynamoDB table name |
 | `table_arn` | Table ARN |
 | `table_id` | Table ID (same as name) |
-| `kms_key_id` | KMS key ID |
-| `kms_key_arn` | KMS key ARN |
 | `stream_arn` | DynamoDB stream ARN |
 | `stream_label` | Stream timestamp |
 

@@ -13,16 +13,6 @@ output "table_id" {
   value       = module.dynamodb.table_id
 }
 
-output "kms_key_id" {
-  description = "KMS key ID used for encryption"
-  value       = module.dynamodb.kms_key_id
-}
-
-output "kms_key_arn" {
-  description = "KMS key ARN used for encryption"
-  value       = module.dynamodb.kms_key_arn
-}
-
 output "stream_arn" {
   description = "DynamoDB stream ARN for change data capture"
   value       = module.dynamodb.stream_arn

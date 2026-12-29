@@ -88,7 +88,6 @@ module "events" {
   environment                        = "prod"
   topic_name_suffix                  = "events"
   topic_type                         = "FIFO"
-  kms_key_arn                        = aws_kms_key.sns.arn
   enable_content_based_deduplication = true
   
   subscriptions = [
@@ -110,7 +109,6 @@ module "alerts" {
   project_name       = "myapp"
   environment        = "prod"
   topic_name_suffix  = "alerts"
-  kms_key_arn        = aws_kms_key.sns.arn
   
   delivery_policy = jsonencode({
     "http" : {
@@ -136,7 +134,6 @@ module "alerts" {
 - `topic_name_override`: Complete topic name override
 - `topic_type`: "Standard" or "FIFO" (default: "Standard")
 - `display_name`: Human-readable topic name
-- `kms_key_arn`: KMS key for encryption at rest
 - `enable_content_based_deduplication`: Enable for FIFO topics (default: false)
 - `subscriptions`: List of subscription configurations
 - `delivery_policy`: Custom delivery policy JSON
@@ -171,7 +168,7 @@ module "notifications_dev" {
 ```
 
 ### 2. Security
-- Always enable KMS encryption for sensitive topics
+- Topics use the AWS-managed SNS KMS key; check publisher compatibility.
 - Use IAM policies to restrict topic access
 - Enable delivery feedback for debugging failed deliveries
 

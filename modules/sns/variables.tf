@@ -46,12 +46,6 @@ variable "display_name" {
   default     = ""
 }
 
-variable "kms_key_arn" {
-  description = "Optional KMS key ARN for encrypting SNS messages at rest."
-  type        = string
-  default     = null
-}
-
 variable "enable_content_based_deduplication" {
   description = "Enable content-based deduplication for FIFO topics. Only applicable when topic_type is 'FIFO'."
   type        = bool

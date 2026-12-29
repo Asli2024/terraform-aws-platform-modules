@@ -100,44 +100,6 @@ resource "aws_route" "private_nat_gateway_route" {
   nat_gateway_id         = aws_nat_gateway.main[0].id
 }
 
-data "aws_iam_policy_document" "vpc_flow_logs_kms_default" {
-  count = local.create_flow_logs_kms_key ? 1 : 0
-
-  statement {
-    sid    = "EnableRootPermissions"
-    effect = "Allow"
-    principals {
-      type        = "AWS"
-      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
-    }
-    actions   = ["kms:*"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid    = "AllowCloudWatchLogsUseOfKey"
-    effect = "Allow"
-    principals {
-      type        = "Service"
-      identifiers = ["logs.${data.aws_region.current.id}.amazonaws.com"] # Changed from .id to .name
-    }
-    actions = [
-      "kms:Encrypt",
-      "kms:Decrypt",
-      "kms:ReEncrypt*",
-      "kms:GenerateDataKey*",
-      "kms:CreateGrant",
-      "kms:DescribeKey"
-    ]
-    resources = ["*"]
-    condition {
-      test     = "ArnLike"
-      variable = "kms:EncryptionContext:aws:logs:arn"
-      values   = ["arn:aws:logs:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:log-group:*"] # Changed and fixed wildcard
-    }
-  }
-}
-
 data "aws_iam_policy_document" "vpc_flow_logs_assume_default" {
   count = local.flow_logs_enabled ? 1 : 0
 
@@ -167,30 +129,10 @@ data "aws_iam_policy_document" "vpc_flow_logs_role_default" {
   }
 }
 
-resource "aws_kms_key" "vpc_flow_logs" {
-  count               = local.create_flow_logs_kms_key ? 1 : 0
-  description         = "KMS key for VPC Flow Logs (CloudWatch Logs encryption)"
-  enable_key_rotation = true
-  policy              = var.vpc_flow_log_kms_key_policy_json != "" ? var.vpc_flow_log_kms_key_policy_json : data.aws_iam_policy_document.vpc_flow_logs_kms_default[0].json
-
-  tags = {
-    Name = var.name_prefix != "" ? "${var.name_prefix}-flow-logs-kms" : "flow-logs-kms"
-  }
-}
-
-resource "aws_kms_alias" "vpc_flow_logs" {
-  count         = local.create_flow_logs_kms_key ? 1 : 0
-  name          = trimspace(var.environment) != "" ? "alias/vpc-flow-logs-key-${var.environment}" : "alias/vpc-flow-logs-key"
-  target_key_id = aws_kms_key.vpc_flow_logs[0].id
-}
-
 resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
   count             = local.flow_logs_enabled ? 1 : 0
   name              = trimspace(var.environment) != "" ? "/aws/vpc/flow-logs/${var.environment}" : "/aws/vpc/flow-logs"
   retention_in_days = 7
-  kms_key_id = local.use_customer_managed_kms ? (
-    trimspace(var.vpc_flow_logs_kms_key_arn) != "" ? var.vpc_flow_logs_kms_key_arn : aws_kms_key.vpc_flow_logs[0].arn
-  ) : null
 
   tags = {
     Name = var.name_prefix != "" ? "${var.name_prefix}-flow-logs" : "flow-logs"

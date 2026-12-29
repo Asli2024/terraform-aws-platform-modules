@@ -4,22 +4,6 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
-# KMS key for encryption
-resource "aws_kms_key" "sns" {
-  description             = "KMS key for SNS encryption"
-  deletion_window_in_days = 10
-  enable_key_rotation     = true
-
-  tags = {
-    Example = "AdvancedSNS"
-  }
-}
-
-resource "aws_kms_alias" "sns" {
-  name          = "alias/sns-${var.project_name}-${var.environment}"
-  target_key_id = aws_kms_key.sns.key_id
-}
-
 # SQS Queue for subscription
 resource "aws_sqs_queue" "events" {
   name                      = "${var.project_name}-events-${var.environment}"
@@ -116,7 +100,6 @@ module "events_topic" {
   topic_name_suffix                  = "events"
   topic_type                         = "FIFO"
   display_name                       = "Event Stream (FIFO)"
-  kms_key_arn                        = aws_kms_key.sns.arn
   enable_content_based_deduplication = true
   subscriptions                      = []
 
@@ -155,7 +138,6 @@ module "alerts_topic" {
   environment       = var.environment
   topic_name_suffix = "alerts"
   display_name      = "System Alerts"
-  kms_key_arn       = aws_kms_key.sns.arn
 
   delivery_policy = jsonencode({
     "http" : {
@@ -186,7 +168,6 @@ module "notifications_topic" {
   environment       = var.environment
   topic_name_suffix = "notifications"
   display_name      = "User Notifications"
-  kms_key_arn       = aws_kms_key.sns.arn
 
   subscriptions = [
     {

@@ -51,7 +51,7 @@ variable "nat_gateway_public_subnet_key" {
 }
 
 variable "enable_vpc_flow_logs" {
-  description = "Whether to create VPC Flow Logs and related IAM/KMS/CloudWatch resources"
+  description = "Whether to create VPC Flow Logs and related IAM and CloudWatch resources"
   type        = bool
   default     = true
 }
@@ -63,30 +63,7 @@ variable "vpc_flow_log_role_name" {
 }
 
 variable "environment" {
-  description = "Environment identifier used for log group and KMS alias uniqueness"
-  type        = string
-  default     = ""
-}
-
-variable "vpc_flow_log_kms_key_policy_json" {
-  description = "KMS Key Policy JSON for VPC Flow Logs KMS Key"
-  type        = string
-  default     = ""
-}
-
-variable "vpc_flow_logs_encryption_mode" {
-  description = "Encryption mode for VPC Flow Logs log group: AWS_MANAGED or CUSTOMER_MANAGED"
-  type        = string
-  default     = "AWS_MANAGED"
-
-  validation {
-    condition     = contains(["AWS_MANAGED", "CUSTOMER_MANAGED"], var.vpc_flow_logs_encryption_mode)
-    error_message = "vpc_flow_logs_encryption_mode must be AWS_MANAGED or CUSTOMER_MANAGED."
-  }
-}
-
-variable "vpc_flow_logs_kms_key_arn" {
-  description = "Existing customer-managed KMS key ARN to use when encryption mode is CUSTOMER_MANAGED. If empty, module creates one."
+  description = "Environment identifier used for log group naming"
   type        = string
   default     = ""
 }

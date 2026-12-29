@@ -11,6 +11,5 @@ module "vpc" {
   enable_nat_gateway            = var.enable_nat_gateway
   nat_gateway_public_subnet_key = var.nat_gateway_public_subnet_key
   enable_vpc_flow_logs          = var.enable_vpc_flow_logs
-  vpc_flow_logs_encryption_mode = var.vpc_flow_logs_encryption_mode
   vpc_flow_log_role_name        = var.vpc_flow_log_role_name
 }

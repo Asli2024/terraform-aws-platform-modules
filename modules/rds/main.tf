@@ -74,7 +74,6 @@ resource "aws_db_instance" "this" {
   allocated_storage     = var.allocated_storage_gb
   max_allocated_storage = var.max_allocated_storage_gb
   storage_encrypted     = true
-  kms_key_id            = var.kms_key_arn
 
   # RDS creates the password and stores it in Secrets Manager
   db_name                             = var.db_name

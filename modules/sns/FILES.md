@@ -48,7 +48,6 @@ modules/sns/
 - `topic_name_override` - Custom topic name (optional)
 - `topic_type` - Standard or FIFO (optional, default: Standard)
 - `display_name` - Human-readable name (optional)
-- `kms_key_arn` - KMS encryption key (optional)
 - `enable_content_based_deduplication` - FIFO dedup (optional, default: false)
 - `subscriptions` - List of subscriptions (optional, default: [])
 - `delivery_policy` - Custom delivery policy (optional)

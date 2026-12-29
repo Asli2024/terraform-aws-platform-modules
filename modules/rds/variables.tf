@@ -72,12 +72,6 @@ variable "main_username" {
   default     = "dbadmin"
 }
 
-variable "kms_key_arn" {
-  description = "KMS key for storage encryption. Uses the AWS managed key when null"
-  type        = string
-  default     = null
-}
-
 # ---------- Optional: protection. Defaults are for production ----------
 
 variable "multi_az" {

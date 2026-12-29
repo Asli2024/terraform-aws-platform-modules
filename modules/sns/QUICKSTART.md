@@ -121,24 +121,15 @@ module "events_topic" {
 
 ### 5. With Encryption
 
-Secure your messages with KMS encryption:
+Messages are encrypted at rest using the AWS-managed SNS KMS key:
 
 ```hcl
-# Create KMS key
-resource "aws_kms_key" "sns" {
-  description             = "KMS key for SNS encryption"
-  deletion_window_in_days = 10
-  enable_key_rotation     = true
-}
-
-# Use key in SNS topic
 module "secure_topic" {
   source = "./modules/sns"
 
   project_name       = "myapp"
   environment        = "prod"
   topic_name_suffix  = "sensitive"
-  kms_key_arn        = aws_kms_key.sns.arn
 
   tags = {
     Owner = "Security"

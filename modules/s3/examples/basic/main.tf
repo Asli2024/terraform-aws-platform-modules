@@ -5,7 +5,8 @@ module "s3_bucket" {
   environment   = var.environment
   bucket_suffix = "data123"
 
-  # Provide this value when you are ready to enable S3 access logs.
+  # The destination for S3 server access logs must use SSE-S3, not SSE-KMS.
+  # Provide an appropriate destination when you are ready to enable access logs.
   # access_log_bucket_name = "logging-bucket-name"
   # access_log_prefix      = "s3-access/"
 

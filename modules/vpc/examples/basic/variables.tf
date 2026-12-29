@@ -54,16 +54,6 @@ variable "enable_vpc_flow_logs" {
   type        = bool
 }
 
-variable "vpc_flow_logs_encryption_mode" {
-  description = "Flow logs encryption mode: AWS_MANAGED or CUSTOMER_MANAGED."
-  type        = string
-
-  validation {
-    condition     = contains(["AWS_MANAGED", "CUSTOMER_MANAGED"], var.vpc_flow_logs_encryption_mode)
-    error_message = "vpc_flow_logs_encryption_mode must be AWS_MANAGED or CUSTOMER_MANAGED."
-  }
-}
-
 variable "vpc_flow_log_role_name" {
   description = "IAM role name for VPC Flow Logs."
   type        = string
