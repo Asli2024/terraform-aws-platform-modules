@@ -25,7 +25,7 @@ resource "aws_sqs_queue" "events" {
   name                      = "${var.project_name}-events-${var.environment}"
   message_retention_seconds = 1209600
 
-  kms_master_key_id = aws_kms_key.sns.id
+  kms_main_key_id = aws_kms_key.sns.id
 
   tags = {
     Example = "AdvancedSNS"

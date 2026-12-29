@@ -3,7 +3,7 @@ resource "aws_sns_topic" "this" {
   display_name                     = var.display_name != "" ? var.display_name : null
   fifo_topic                       = local.resolved_topic_type == "FIFO" ? true : false
   content_based_deduplication      = var.enable_content_based_deduplication && local.resolved_topic_type == "FIFO" ? true : false
-  kms_master_key_id                = var.kms_key_arn
+  kms_main_key_id                  = var.kms_key_arn
   http_success_feedback_role_arn   = try(aws_iam_role.topic_feedback[0].arn, null)
   http_failure_feedback_role_arn   = try(aws_iam_role.topic_feedback[0].arn, null)
   sqs_success_feedback_role_arn    = try(aws_iam_role.topic_feedback[0].arn, null)
