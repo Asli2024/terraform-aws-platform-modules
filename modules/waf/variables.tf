@@ -14,3 +14,15 @@ variable "count_only" {
   type        = bool
   default     = false
 }
+
+variable "name" {
+  description = "The name of the WAF"
+  type        = string
+  default     = null
+}
+
+variable "description" {
+  description = "The description of the WAF"
+  type        = string
+  default     = null
+}
