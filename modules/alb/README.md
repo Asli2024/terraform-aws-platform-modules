@@ -11,8 +11,8 @@ certificate, and either an existing target group or a VPC for new target groups.
 The following module call can replace the call in
 [`examples/basic/main.tf`](examples/basic/main.tf); its `../..` source is
 relative to the `examples/basic` caller directory. Use that directory's
-provider configuration and replace the example IDs and certificate ARN with
-existing resources in your account.
+provider configuration and replace the example IDs and ARNs with existing
+resources in your account. Omit `waf_arn` if no WAF association is needed.
 
 ```hcl
 module "alb" {
@@ -22,6 +22,7 @@ module "alb" {
   public_subnet_ids               = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
   security_group_ids              = ["sg-0123456789abcdef0"]
   certificate_arn                 = "arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-4234-9234-123456789012"
+  waf_arn                         = "arn:aws:wafv2:us-east-1:123456789012:regional/webacl/example/12345678-1234-4234-9234-123456789012"
   create_blue_green_target_groups = true
   vpc_id                          = "vpc-0123456789abcdef0"
 }
@@ -40,8 +41,9 @@ The new target groups have no targets until a service registers them. The
   intended clients and outbound access to the target and health-check ports.
   Target security groups must allow the corresponding inbound traffic.
 - Supply a VPC ID in blue/green mode, or an existing target group ARN in the
-  default mode. The module does not create the VPC, subnets, security groups,
-  certificate, DNS records, or target registrations.
+  default mode. If associating a WAF, supply a regional WAFv2 Web ACL ARN in
+  the same AWS account and Region. The module does not create the VPC, subnets,
+  security groups, certificate, Web ACL, DNS records, or target registrations.
 
 ## Behaviour and operational considerations
 
@@ -52,7 +54,10 @@ HTTPS listener uses the configured ACM certificate and `ssl_policy` (default
 `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`); check client compatibility
 before changing it. The ALB enables HTTP/2, drops invalid headers, uses
 defensive desync mitigation, and is configured not to fail open if WAF is
-unavailable. The module does not create or associate a WAF web ACL.
+unavailable. Optionally set `waf_arn` to the ARN of an existing regional
+WAFv2 Web ACL. The ALB module creates only the association; it does not create
+or modify the Web ACL or its rules. A CloudFront-scoped Web ACL cannot be
+associated with an ALB.
 
 With the default `create_blue_green_target_groups = false`, provide
 `existing_target_group_arn`. Terraform manages the HTTPS listener's forward
@@ -136,6 +141,7 @@ No modules.
 | [aws_lb_listener.https_external](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
 | [aws_lb_target_group.blue](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group) | resource |
 | [aws_lb_target_group.green](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group) | resource |
+| [aws_wafv2_web_acl_association.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl_association) | resource |
 
 ## Inputs
 
@@ -160,6 +166,7 @@ No modules.
 | <a name="input_target_port"></a> [target\_port](#input\_target\_port) | Port for module-created target groups. | `number` | `80` | no |
 | <a name="input_target_protocol"></a> [target\_protocol](#input\_target\_protocol) | Protocol between the ALB and module-created target groups. | `string` | `"HTTP"` | no |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | VPC ID for module-created target groups. Required for blue/green mode. | `string` | `null` | no |
+| <a name="input_waf_arn"></a> [waf\_arn](#input\_waf\_arn) | ARN of an optional regional WAFv2 Web ACL to associate with the ALB. | `string` | `null` | no |
 
 ## Outputs
 

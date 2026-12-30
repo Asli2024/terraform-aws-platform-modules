@@ -5,6 +5,7 @@ module "alb" {
   public_subnet_ids                       = var.public_subnet_ids
   security_group_ids                      = var.security_group_ids
   certificate_arn                         = var.certificate_arn
+  waf_arn                                 = var.waf_arn
   create_blue_green_target_groups         = true
   vpc_id                                  = var.vpc_id
   target_port                             = 80

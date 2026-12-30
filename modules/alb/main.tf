@@ -30,6 +30,13 @@ resource "aws_lb" "this" {
   }
 }
 
+resource "aws_wafv2_web_acl_association" "this" {
+  count = var.waf_arn == null ? 0 : 1
+
+  resource_arn = aws_lb.this.arn
+  web_acl_arn  = var.waf_arn
+}
+
 resource "aws_lb_target_group" "blue" {
   count = var.create_blue_green_target_groups ? 1 : 0
 

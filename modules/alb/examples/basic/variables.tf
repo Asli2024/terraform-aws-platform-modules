@@ -29,6 +29,12 @@ variable "certificate_arn" {
   type        = string
 }
 
+variable "waf_arn" {
+  description = "Optional regional WAFv2 Web ACL ARN to associate with the ALB."
+  type        = string
+  default     = null
+}
+
 variable "access_logs" {
   description = "Optional existing S3 bucket and prefix for access logs."
   type = object({

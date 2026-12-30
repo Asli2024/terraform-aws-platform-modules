@@ -58,6 +58,17 @@ variable "certificate_arn" {
   }
 }
 
+variable "waf_arn" {
+  description = "ARN of an optional regional WAFv2 Web ACL to associate with the ALB."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.waf_arn == null ? true : length(trimspace(var.waf_arn)) > 0
+    error_message = "waf_arn must not be empty when provided."
+  }
+}
+
 variable "ssl_policy" {
   description = "ALB HTTPS security policy; verify client compatibility before changing."
   type        = string
