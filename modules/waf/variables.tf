@@ -1,11 +1,16 @@
-variable "name" {
-  description = "Name for the WAFv2 Web ACL and metric"
+variable "scope" {
+  description = "REGIONAL for load balancers, CLOUDFRONT for CloudFront"
   type        = string
-  default     = null
+  default     = "CLOUDFRONT"
+
+  validation {
+    condition     = contains(["CLOUDFRONT", "REGIONAL"], var.scope)
+    error_message = "scope must be CLOUDFRONT or REGIONAL."
+  }
 }
 
-variable "description" {
-  description = "Description for the WAFv2 Web ACL"
-  type        = string
-  default     = null
+variable "count_only" {
+  description = "Log matching requests without blocking them"
+  type        = bool
+  default     = false
 }
